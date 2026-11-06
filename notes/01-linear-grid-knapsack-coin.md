@@ -217,9 +217,9 @@ Use when items can be reused.
 
     int[] dp=new int[target+1];
     dp[0]=1;
-    for (int a=1; a<=target; a++)
+    for (int a = 1; a <= target; a++)
         for (int num : nums)
-            if (num<=a) dp[a]+=dp[a-num];
+            if (num <= a) dp[a] += dp[a - num];
 
 Loop-order rule: coin outer usually counts combinations; amount outer counts ordered sequences. dp[0]=1 means there is one way to choose nothing.
 
