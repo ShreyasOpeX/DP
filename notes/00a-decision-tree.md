@@ -1,56 +1,60 @@
-# 00 — DP Decision Tree and Universal Checklist
+# 00a — DP Decision Tree and Universal Checklist
 
 ## Pattern decision tree
 
-    Start: identify the changing information / structure
-    |
-    +-- One index through an array or sequence?
-    |   +-- Previous positions -> 1D / Linear DP
-    |   +-- Valid subsequence ending at i -> LIS-style DP
-    |
-    +-- Grid / matrix?
-    |   +-- Paths / min cost / max score -> Grid DP, dp[r][c]
-    |   +-- Strictly increasing moves -> implicit DAG; DFS+memo or topo DP
-    |
-    +-- Items + capacity / target sum?
-    |   +-- Each item used once -> 0/1 Knapsack / Subset Sum (1D loop downward)
-    |   +-- Item can be reused -> Unbounded Knapsack (1D loop upward)
-    |   +-- Minimum count -> min-cost DP
-    |   +-- Number of ways -> counting DP; loop order distinguishes combinations/sequences
-    |
-    +-- Two strings?
-    |   +-- Common subsequence -> LCS
-    |   +-- Insert / delete / replace -> Edit Distance
-    |   +-- Deletion-only based on common subsequence -> LCS-derived formula
-    |
-    +-- One string and palindrome?
-    |   +-- Best palindromic subsequence -> dp[l][r], short intervals first
-    |   +-- Is substring palindrome / count substrings -> boolean dp[l][r]
-    |
-    +-- Range / interval + split, merge, cut, burst?
-    |   +-- dp[l][r], try split/last operation k -> Interval DP
-    |
-    +-- Buy / sell / cooldown / fee / transaction limit?
-    |   +-- dp[day][state] (+ transaction dimension) -> State Machine DP
-    |
-    +-- Tree where parent answer depends on children?
-    |   +-- DFS/postorder; return one or more states -> Tree DP
-    |
-    +-- Directed acyclic dependencies?
-        +-- Topological order + DP, or DFS + memo -> DAG DP
+```text
+Start: identify the changing information / structure
+|
++-- One index through an array or sequence?
+|   +-- Previous positions -> 1D / Linear DP
+|   +-- Valid subsequence ending at i -> LIS-style DP
+|
++-- Grid / matrix?
+|   +-- Paths / min cost / max score -> Grid DP, dp[r][c]
+|   +-- Strictly increasing moves -> implicit DAG; DFS+memo or topo DP
+|
++-- Items + capacity / target sum?
+|   +-- Each item used once -> 0/1 Knapsack / Subset Sum (1D loop downward)
+|   +-- Item can be reused -> Unbounded Knapsack (1D loop upward)
+|   +-- Minimum count -> min-cost DP
+|   +-- Number of ways -> counting DP; loop order distinguishes combinations/sequences
+|
++-- Two strings?
+|   +-- Common subsequence -> LCS
+|   +-- Insert / delete / replace -> Edit Distance
+|   +-- Deletion-only based on common subsequence -> LCS-derived formula
+|
++-- One string and palindrome?
+|   +-- Best palindromic subsequence -> dp[l][r], short intervals first
+|   +-- Is substring palindrome / count substrings -> boolean dp[l][r]
+|
++-- Range / interval + split, merge, cut, burst?
+|   +-- dp[l][r], try split/last operation k -> Interval DP
+|
++-- Buy / sell / cooldown / fee / transaction limit?
+|   +-- dp[day][state] (+ transaction dimension) -> State Machine DP
+|
++-- Tree where parent answer depends on children?
+|   +-- DFS/postorder; return one or more states -> Tree DP
+|
++-- Directed acyclic dependencies?
+    +-- Topological order + DP, or DFS + memo -> DAG DP
+```
 
 ## Universal checklist
 
-    PATTERN:
-    STATE: dp[...] means ...
-    DIMENSIONS / SIZE:
-    INITIALIZATION:
-    BASE CASES:
-    TRANSITION:
-    COMPUTATION ORDER:
-    FINAL ANSWER:
-    TIME / SPACE:
-    VARIANT-SPECIFIC CHANGE:
+```text
+PATTERN:
+STATE: dp[...] means ...
+DIMENSIONS / SIZE:
+INITIALIZATION:
+BASE CASES:
+TRANSITION:
+COMPUTATION ORDER:
+FINAL ANSWER:
+TIME / SPACE:
+VARIANT-SPECIFIC CHANGE:
+```
 
 ## State-design prompts
 

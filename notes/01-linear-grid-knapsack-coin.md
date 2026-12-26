@@ -10,14 +10,27 @@ Use when the answer at an index/prefix depends on earlier positions.
 - Order: increasing index.
 - Return: often dp[n-1] or dp[n], according to state definition.
 
-    int[] dp = new int[n]; // use n+1 for prefix-length state
-    dp[0] = /* CHANGE: base at index 0 */;
-    if (n > 1) dp[1] = /* CHANGE: base at index 1 */;
+**Intuition:** Each state summarizes the smaller prefix or earlier position, so the entire history is unnecessary. Fill left to right because the recurrence reads already computed earlier indices.
 
-    for (int i = 2; i < n; i++) {
-        dp[i] = /* CHANGE: combine prior states */;
-    }
-    return dp[n - 1];
+```java
+int[] dp = new int[n]; // use n+1 for prefix-length state
+dp[0] = /* CHANGE: base at index 0 */;
+if (n > 1) dp[1] = /* CHANGE: base at index 1 */;
+
+for (int i = 2; i < n; i++) {
+    dp[i] = /* CHANGE: combine prior states */;
+}
+return dp[n - 1];
+```
+
+**Dry run — House Robber, nums = [2,7,9,3,1].** Start with 2 and 7; taking house i excludes i-1.
+
+| Index i | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| nums[i] | 2 | 7 | 9 | 3 | 1 |
+| dp[i] | 2 | 7 | 11 | 11 | 12 |
+
+At i=4, max(11,1+11)=12. Return dp[4]=12.
 
 ### Common variants
 
@@ -87,21 +100,35 @@ Use when the answer at an index/prefix depends on earlier positions.
 - Order: row-major if dependencies point top/left.
 - Return commonly dp[m-1][n-1].
 
-    int[][] dp = new int[m][n];
-    dp[0][0] = /* CHANGE: start value */;
-    for (int r = 0; r < m; r++) {
-        for (int c = 0; c < n; c++) {
-            if (r == 0 && c == 0) continue;
-            if (/* CHANGE: blocked/invalid cell */) {
-                dp[r][c] = /* usually 0 ways */;
-                continue;
-            }
-            int top = r > 0 ? dp[r-1][c] : /* boundary */;
-            int left = c > 0 ? dp[r][c-1] : /* boundary */;
-            dp[r][c] = /* CHANGE: count/min/max */;
+**Intuition:** The last movement into a cell determines its predecessor; only the answers from those predecessors matter. Row-major order ensures top/left cells are ready before the current cell.
+
+```java
+int[][] dp = new int[m][n];
+dp[0][0] = /* CHANGE: start value */;
+for (int r = 0; r < m; r++) {
+    for (int c = 0; c < n; c++) {
+        if (r == 0 && c == 0) continue;
+        if (/* CHANGE: blocked/invalid cell */) {
+            dp[r][c] = /* usually 0 ways */;
+            continue;
         }
+        int top = r > 0 ? dp[r-1][c] : /* boundary */;
+        int left = c > 0 ? dp[r][c-1] : /* boundary */;
+        dp[r][c] = /* CHANGE: count/min/max */;
     }
-    return dp[m-1][n-1];
+}
+return dp[m-1][n-1];
+```
+
+**Dry run — Unique Paths, 3 rows × 3 columns.** Seed the start with 1; each cell sums its available predecessors.
+
+| r / c | 0 | 1 | 2 |
+|---|---:|---:|---:|
+| 0 | 1 | 1 | 1 |
+| 1 | 1 | 2 | 3 |
+| 2 | 1 | 3 | 6 |
+
+For example dp[1][1]=1+1=2. Return dp[2][2]=6.
 
 **LC 62 — Unique Paths:** dp[0][0]=1; transition top+left. Java zeros work for other states.
 **LC 63 — Unique Paths II:** obstacle cells are 0; if start blocked return 0; top row/left column must remain 0 after an obstacle.
@@ -117,27 +144,53 @@ Use when each item can be selected at most once.
 - Order: i=1..n; capacity may be iterated either direction in 2D because prior row is used.
 - Transition: skip dp[i-1][w]; take value[i-1]+dp[i-1][w-weight[i-1]].
 
-    int[][] dp = new int[n+1][capacity+1];
-    for (int i=1; i<=n; i++) {
-        int wt=weights[i-1], val=values[i-1];
-        for (int w=0; w<=capacity; w++) {
-            dp[i][w]=dp[i-1][w]; // skip
-            if (wt<=w) {
-                dp[i][w]=Math.max(dp[i][w],
-                                  val+dp[i-1][w-wt]); // CHANGE
-            }
+**Intuition:** Include the item count because the same capacity has different options depending on which items are available. Read the previous row to guarantee a taken item cannot appear twice.
+
+```java
+int[][] dp = new int[n+1][capacity+1];
+for (int i=1; i<=n; i++) {
+    int wt=weights[i-1], val=values[i-1];
+    for (int w=0; w<=capacity; w++) {
+        dp[i][w]=dp[i-1][w]; // skip
+        if (wt<=w) {
+            dp[i][w]=Math.max(dp[i][w],
+                              val+dp[i-1][w-wt]); // CHANGE
         }
     }
-    return dp[n][capacity];
+}
+return dp[n][capacity];
+```
+
+**Dry run — 0/1 knapsack, weights [2,3], values [3,4], W=5.** Each row is the best value with at most the listed capacity.
+
+| Items considered / w | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 0 | 0 | 0 | 0 | 0 | 0 |
+| Item (2,3) | 0 | 0 | 3 | 3 | 3 | 3 |
+| Items (2,3), (3,4) | 0 | 0 | 3 | 4 | 4 | 7 |
+
+For the last cell, skip gives 3; take gives 4+3=7. Return 7.
 
 1D compression: size capacity+1, initialize zero, iterate items and capacity downward:
 
-    int[] dp = new int[capacity+1];
-    for (int i=0; i<n; i++) {
-        for (int w=capacity; w>=weights[i]; w--) {
-            dp[w]=Math.max(dp[w], values[i]+dp[w-weights[i]]);
-        }
+**Intuition:** Only the previous item row is needed, so one row is enough. Descending capacity keeps the smaller capacity state from the previous item iteration.
+
+```java
+int[] dp = new int[capacity+1];
+for (int i=0; i<n; i++) {
+    for (int w=capacity; w>=weights[i]; w--) {
+        dp[w]=Math.max(dp[w], values[i]+dp[w-weights[i]]);
     }
+}
+```
+
+**Dry run — same items, compressed.** The row after each item is identical to the 2D table above; capacity descends so the first item cannot be reused at capacity 4.
+
+| Processed item | dp[0] | dp[1] | dp[2] | dp[3] | dp[4] | dp[5] |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 0 | 0 | 0 | 0 | 0 | 0 |
+| (2,3) | 0 | 0 | 3 | 3 | 3 | 3 |
+| (3,4) | 0 | 0 | 3 | 4 | 4 | 7 |
 
 **Critical:** descending capacity prevents reusing the same item.
 
@@ -147,14 +200,29 @@ Use when each item can be selected at most once.
 - Size target+1; initialize dp[0]=true, everything else false.
 - Order: each number, sum descending.
 
-    boolean[] dp = new boolean[target+1];
-    dp[0]=true;
-    for (int num : nums) {
-        for (int s=target; s>=num; s--) {
-            dp[s] = dp[s] || dp[s-num]; // CHANGE for count/value variants
-        }
+**Intuition:** For feasibility, a sum is reachable if it was already reachable or if taking the current number extends a previously reachable sum. Process sums downward so each number is used once.
+
+```java
+boolean[] dp = new boolean[target+1];
+dp[0]=true;
+for (int num : nums) {
+    for (int s=target; s>=num; s--) {
+        dp[s] = dp[s] || dp[s-num]; // CHANGE for count/value variants
     }
-    return dp[target];
+}
+return dp[target];
+```
+
+**Dry run — nums=[2,3,4], target=5.** T=true, F=false.
+
+| Processed / sum | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| None | T | F | F | F | F | F |
+| 2 | T | F | T | F | F | F |
+| 2,3 | T | F | T | T | F | T |
+| 2,3,4 | T | F | T | T | T | T |
+
+Return true: 2+3=5.
 
 **LC 416 — Partition Equal Subset Sum:** if total is odd return false; target=total/2; apply subset sum.
 **LC 1049 — Last Stone Weight II:** find largest reachable s<=total/2; answer total-2*s.
@@ -172,12 +240,26 @@ Use when items can be reused.
 - Min-cost version: initialize INF and dp[0]=0.
 - Capacity loop goes upward to allow reuse.
 
-    int[] dp = new int[capacity+1];
-    for (int i=0; i<n; i++) {
-        for (int w=weights[i]; w<=capacity; w++) {
-            dp[w] = /* CHANGE: min/max/count recurrence */;
-        }
+**Intuition:** The amount or capacity determines the remaining subproblem, and choosing an item does not remove it from the available set. Ascending capacity deliberately makes same-item results available for reuse.
+
+```java
+int[] dp = new int[capacity+1];
+for (int i=0; i<n; i++) {
+    for (int w=weights[i]; w<=capacity; w++) {
+        dp[w] = /* CHANGE: min/max/count recurrence */;
     }
+}
+```
+
+**Dry run — unbounded weights [2,3], values [3,4], capacity 6.** Use max-value transition as in 0/1 knapsack, but forward.
+
+| Items available / w | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| None | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| (2,3) | 0 | 0 | 3 | 3 | 6 | 6 | 9 |
+| Both | 0 | 0 | 3 | 4 | 6 | 7 | 9 |
+
+Three copies of weight 2 earn 9; this is legal only in the unbounded variant.
 
 ## 6. LC 322 — Coin Change (minimum)
 
@@ -186,18 +268,30 @@ Use when items can be reused.
 - Transition dp[a]=min(dp[a],1+dp[a-coin]); amount increasing.
 - Return -1 if unreachable.
 
-    int INF=amount+1;
-    int[] dp=new int[amount+1];
-    Arrays.fill(dp, INF);
-    dp[0]=0;
-    for (int a=1; a<=amount; a++) {
-        for (int coin : coins) {
-            if (coin<=a && dp[a-coin]!=INF) {
-                dp[a]=Math.min(dp[a],1+dp[a-coin]);
-            }
+**Intuition:** Every solution for amount a ends with some coin, leaving a smaller amount a-coin. Since coins are positive, increasing amounts ensures all those smaller states are known.
+
+```java
+int INF=amount+1;
+int[] dp=new int[amount+1];
+Arrays.fill(dp, INF);
+dp[0]=0;
+for (int a=1; a<=amount; a++) {
+    for (int coin : coins) {
+        if (coin<=a && dp[a-coin]!=INF) {
+            dp[a]=Math.min(dp[a],1+dp[a-coin]);
         }
     }
-    return dp[amount]==INF ? -1 : dp[amount];
+}
+return dp[amount]==INF ? -1 : dp[amount];
+```
+
+**Dry run — coins=[1,3,4], amount=6.** At amount 6, using coin 3 extends dp[3]=1.
+
+| Amount | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| dp[a] | 0 | 1 | 2 | 1 | 1 | 2 | 2 |
+
+Answer=2 (3+3), not greedy's three coins (4+1+1).
 
 ## 7. Counting coin DP
 
@@ -205,21 +299,47 @@ Use when items can be reused.
 - Size amount+1; initialize dp[0]=1, others zero.
 - Coin outer, amount ascending.
 
-    int[] dp=new int[amount+1];
-    dp[0]=1;
-    for (int coin : coins)
-        for (int a=coin; a<=amount; a++)
-            dp[a]+=dp[a-coin];
+**Intuition:** Processing coin types outside implicitly fixes an order for choosing each type, so equivalent permutations are not counted twice. Ascending amounts permit multiple copies of the same coin.
+
+```java
+int[] dp=new int[amount+1];
+dp[0]=1;
+for (int coin : coins)
+    for (int a=coin; a<=amount; a++)
+        dp[a]+=dp[a-coin];
+```
+
+**Dry run — coins=[1,2], amount=4.** Each row includes only processed coin types.
+
+| Coins processed / a | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| None | 1 | 0 | 0 | 0 | 0 |
+| 1 | 1 | 1 | 1 | 1 | 1 |
+| 1,2 | 1 | 1 | 2 | 2 | 3 |
+
+The three combinations are 1+1+1+1, 1+1+2, and 2+2.
 
 **LC 377 — Combination Sum IV (ordered sequences)**
 - Size target+1; initialize dp[0]=1.
 - Amount outer, numbers inner.
 
-    int[] dp=new int[target+1];
-    dp[0]=1;
-    for (int a = 1; a <= target; a++)
-        for (int num : nums)
-            if (num <= a) dp[a] += dp[a - num];
+**Intuition:** For ordered sequences, each choice of last number can create distinct sequences. Process amounts outside so every smaller amount is complete before appending each eligible number.
+
+```java
+int[] dp=new int[target+1];
+dp[0]=1;
+for (int a = 1; a <= target; a++)
+    for (int num : nums)
+        if (num <= a) dp[a] += dp[a - num];
+```
+
+**Dry run — nums=[1,2], target=4.**
+
+| Amount | 0 | 1 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|
+| Ordered sequences | 1 | 1 | 2 | 3 | 5 |
+
+Unlike combinations, 1+1+2, 1+2+1 and 2+1+1 are distinct. Return 5.
 
 Loop-order rule: coin outer usually counts combinations; amount outer counts ordered sequences. dp[0]=1 means there is one way to choose nothing.
 
