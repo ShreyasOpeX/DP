@@ -2,9 +2,17 @@
 
 Pattern-first notes for revision. Each pattern covers state meaning, exact DP size, initialization, transition, iteration order, return state, and what changes between variants.
 
+## Reading order
+
+1. [Fundamentals](notes/00-fundamentals.md) — learn recursion, state derivation, initialization and the four DP implementations.
+2. [Decision tree](notes/00a-decision-tree.md) — identify the pattern and use the checklist.
+3. **Pattern chapters (01–05)** — read the intuition, dry runs and Java templates in order.
+4. [Problem index](notes/06-problem-index.md) — revise the linked LeetCode problems by pattern and priority.
+
 ## Notes index
 
-- [00 — Decision tree and universal checklist](notes/00-decision-tree.md)
+- [00 — Fundamentals](notes/00-fundamentals.md)
+- [00a — Decision tree and universal checklist](notes/00a-decision-tree.md)
 - [01 — Linear, Grid, Knapsack, Subset, Coin](notes/01-linear-grid-knapsack-coin.md)
 - [02 — LCS, Edit Distance, LIS, Palindrome](notes/02-strings-subsequence-palindrome.md)
 - [03 — Interval / Range DP](notes/03-interval-dp.md)
